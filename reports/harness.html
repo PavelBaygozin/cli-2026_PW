@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python-библиотеки для аналитики — отчёт о харнессе</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6b82;
+    --line: #e2e8f0;
+    --accent: #0f766e;
+    --accent-soft: #ccfbf1;
+    --blue: #1d4ed8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  }
+  .page { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
+  code { font-family: var(--mono); font-size: 0.92em; background: #f1f5f9; border-radius: 5px; padding: 1px 5px; }
+  .pkg { font-family: var(--mono); }
+
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+    color: #fff; border-radius: 20px; padding: 36px 40px 32px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  }
+  .eyebrow { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #99f6e4; font-weight: 600; }
+  .hero h1 { margin: 12px 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: #d1fae5; font-size: 16px; max-width: 780px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.20);
+    font-size: 12.5px; color: #ecfdf5;
+  }
+
+  section { margin-top: 36px; }
+  h2 { font-size: 22px; margin: 0 0 14px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 4px; height: 22px; border-radius: 2px; background: var(--accent); display: inline-block; }
+  h3 { font-size: 16px; margin: 0 0 12px; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); margin-bottom: 16px;
+  }
+
+  /* Flow scheme */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .flow-node {
+    width: 100%; max-width: 620px; background: #f8fafc; border: 1px solid var(--line);
+    border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .flow-node strong { font-size: 14.5px; }
+  .flow-node small { color: var(--muted); font-size: 12.5px; }
+  .flow-role { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .flow-node.user { border-left-color: var(--blue); }
+  .flow-node.user .flow-role { color: var(--blue); }
+  .flow-node.perm { border-left-color: #b45309; }
+  .flow-node.perm .flow-role { color: #b45309; }
+  .flow-node.sub { border-left-color: #7c3aed; }
+  .flow-node.sub .flow-role { color: #7c3aed; }
+  .flow-node.skill { border-left-color: #be185d; }
+  .flow-node.skill .flow-role { color: #be185d; }
+  .flow-arrow { color: #94a3b8; font-size: 18px; line-height: 1; }
+  .flow-arrow-note { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+  .flow-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+  .flow-row3 .flow-node { max-width: none; }
+
+  .pipe { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 6px; width: 100%; }
+  .pipe-node {
+    flex: 1 1 130px; min-width: 124px; max-width: 190px; background: #f8fafc;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .pipe-node code { background: transparent; padding: 0; font-size: 11px; font-weight: 600; color: #0f172a; line-height: 1.35; display: block; word-break: normal; }
+  .pipe-node small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+  .pipe-arrow { align-self: center; color: #94a3b8; font-size: 16px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .harness-table { min-width: 760px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; color: #334155; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td code { white-space: normal; overflow-wrap: anywhere; }
+  .cfg { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; overflow-wrap: anywhere; }
+  .pipe-table td:first-child { width: 210px; }
+  .pipe-table td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+  .el-name { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+  .type {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .type.rules { background: #e0e7ff; color: #3730a3; }
+  .type.config { background: #fef3c7; color: #92400e; }
+  .type.subagent { background: #ede9fe; color: #5b21b6; }
+  .type.skill { background: #fce7f3; color: #9d174d; }
+
+  /* Not connected */
+  .no-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .no-list li {
+    background: var(--card); border: 1px solid var(--line); border-left: 4px solid #94a3b8;
+    border-radius: 12px; padding: 12px 16px; font-size: 14px;
+  }
+  .no-list strong { display: block; margin-bottom: 2px; }
+
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 12.5px; line-height: 1.6; margin: 0 0 14px;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+  .pre-title { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; font-family: var(--mono); }
+
+  .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .checklist li { font-size: 14px; padding-left: 26px; position: relative; }
+  .checklist li::before {
+    content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: var(--accent); border-radius: 50%;
+    font-size: 11px; font-weight: 700; margin-top: 2px;
+  }
+
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+  @media (max-width: 720px) {
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 26px; }
+    .flow-row3 { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; }
+    .card, .no-list li { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <div class="eyebrow">Grade Analytica School · CLI-агенты: проектная работа</div>
+    <h1>Отчёт о харнессе проекта</h1>
+    <p class="subtitle">Как в репозитории устроена связка «пользователь → агент → правила и права → субагент и skill → конвейер данных → отчёт»: что установлено, что делает и зачем нужно именно здесь.</p>
+    <div class="chips">
+      <span class="chip">Репозиторий: python-analytics-downloads</span>
+      <span class="chip">OpenCode v2.5.1</span>
+      <span class="chip">Проверено по файлам: 19.12.2026</span>
+      <span class="chip">Срез данных: 19.12.2026, 02:11 UTC</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Схема харнесса</h2>
+    <div class="card flow">
+      <div class="flow-node user">
+        <span class="flow-role">Пользователь</span>
+        <strong>Я</strong>
+        <small>Ставлю задачу, выбираю тему, даю «да» на публикацию репозитория и проверяю цифры</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node agent">
+        <span class="flow-role">Агент</span>
+        <strong>opencode · выбранная модель</strong>
+        <small>Читает контекст проекта, пишет код и документы, запускает скрипты и субагентов</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node rules">
+        <span class="flow-role">Правила проекта</span>
+        <strong>AGENTS.md</strong>
+        <small>Тема, вопросы, источник и ограничения, структура папок, запреты и команда сборки</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-row3">
+        <div class="flow-node perm">
+          <span class="flow-role">Права</span>
+          <strong>opencode.json</strong>
+          <small>permissions: ask / allow / deny для shell, edit и read</small>
+        </div>
+        <div class="flow-node sub">
+          <span class="flow-role">Субагент</span>
+          <strong>plan-reviewer</strong>
+          <small>Проверяет PLAN.md и источник до сбора данных</small>
+        </div>
+        <div class="flow-node skill">
+          <span class="flow-role">Skill</span>
+          <strong>html-report</strong>
+          <small>SKILL.md + template.html для сборки report.html</small>
+        </div>
+      </div>
+      <div class="flow-arrow">↓ <span class="flow-arrow-note">конвейер данных и отчётов</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><code>scripts/<br>fetch.py</code><small>3 запроса к pypistats /recent с повторами</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node"><code>data/<br>raw/</code><small>сырой JSON снимка, дата в имени файла</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node"><code>scripts/<br>analyze.py</code><small>формулы PLAN.md, pandas 3</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node"><code>data/<br>processed/</code><small>summary.csv · shares.csv · momentum.csv</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node"><code>scripts/<br>build_report.py</code><small>сверка с raw + Jinja2-шаблон skill</small></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node"><code>reports/<br>report.html</code><small>автономный HTML-отчёт по теме</small></div>
+      </div>
+      <p class="note">Одна команда сборки без сети: <code>.venv/bin/python scripts/build.py</code> запускает <code>analyze.py</code>, затем <code>build_report.py</code>. Обновление сырых данных: <code>.venv/bin/python scripts/fetch.py</code> → <code>scripts/build.py</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Элементы харнесса</h2>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="harness-table">
+          <thead>
+            <tr>
+              <th>Элемент и где настроен</th>
+              <th>Тип</th>
+              <th>Что делает</th>
+              <th>Зачем в этом проекте</th>
+              <th>Права / ограничения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="el-name">AGENTS.md</span><div class="cfg">AGENTS.md</div></td>
+              <td><span class="type rules">правила</span></td>
+              <td>Фиксирует тему, 5 вопросов, источник и его ограничения, структуру папок, запреты (raw не правим, цифры считает код, секреты не коммитим) и команду сборки</td>
+              <td>Даёт агенту контекст проекта в одном экране при каждом запуске; защищает от дрейфа темы и ручной правки данных</td>
+              <td>Читается агентом как инструкции проекта; сам по себе прав не выдаёт — ограничения задаёт <code>opencode.json</code></td>
+            </tr>
+            <tr>
+              <td><span class="el-name">opencode.json</span><div class="cfg">opencode.json</div></td>
+              <td><span class="type config">конфигурация и права</span></td>
+              <td>Задаёт упорядоченный список <code>permissions</code>: shell по умолчанию <code>ask</code>; чтение git-статуса и запуск скриптов — <code>allow</code>; публикация — <code>ask</code>; удаление и правка <code>data/raw/*</code> — <code>deny</code></td>
+              <td>Пропускает рутину без вопросов, требует подтверждения перед публикацией и блокирует опасные и необратимые действия</td>
+              <td>Применяется ко всем агентам проекта первым; правила агента добавляются после и не могут обойти <code>deny</code></td>
+            </tr>
+            <tr>
+              <td><span class="el-name">plan-reviewer</span><div class="cfg">.opencode/agents/plan-reviewer.md</div></td>
+              <td><span class="type subagent">субагент</span></td>
+              <td>Проверяет <code>PLAN.md</code> до сбора данных: измеримость вопросов, реальный тестовый запрос к источнику, адекватность метода, наличие «Ограничений»; пишет вердикт в <code>PLAN_REVIEW.md</code></td>
+              <td>Gate перед сбором данных: отсекает невыполнимый план. В этом проекте провёл два ревью: <code>APPROVED</code> + 5 рекомендаций (v1), затем проверил их внедрение и подтвердил <code>APPROVED</code> (v2)</td>
+              <td><code>edit *</code> — <code>deny</code>, кроме <code>PLAN_REVIEW.md</code> — <code>allow</code>; <code>shell *</code> — <code>ask</code>; <code>curl *</code>, <code>python3 -c *</code>, <code>.venv/bin/python -c *</code> — <code>allow</code>; ничего кроме <code>PLAN_REVIEW.md</code> не меняет</td>
+            </tr>
+            <tr>
+              <td><span class="el-name">html-report</span><div class="cfg">.opencode/skills/html-report/SKILL.md<br>+ template.html</div></td>
+              <td><span class="type skill">skill</span></td>
+              <td>Задаёт порядок сборки автономного HTML-отчёта: CSV из <code>data/processed/</code> → сверка с <code>data/raw/</code> → рендер Jinja2-шаблона → <code>reports/report.html</code>; запрещает ручную правку HTML</td>
+              <td>Единый вид отчёта и воспроизводимость: все 5 ответов, таблицы и графики пересобираются одной командой, числа берутся только из CSV. Skill загружен агентом при пересборке отчёта</td>
+              <td>Доступен агенту по <code>description</code>; права на файлы определяет <code>opencode.json</code>; сам skill только описывает процесс и шаблон, данные не меняет</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Каждая строка сверена с файлами репозитория; выдуманных элементов харнесса в таблице нет.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Права из файлов (дословно)</h2>
+    <div class="card">
+      <p class="pre-title">opencode.json → permissions</p>
+      <pre><code>[
+  { "action": "shell", "resource": "*", "effect": "ask" },
+  { "action": "shell", "resource": "git status *", "effect": "allow" },
+  { "action": "shell", "resource": "git diff *", "effect": "allow" },
+  { "action": "shell", "resource": "git log *", "effect": "allow" },
+  { "action": "shell", "resource": "python3 scripts/*", "effect": "allow" },
+  { "action": "shell", "resource": ".venv/bin/python scripts/*", "effect": "allow" },
+  { "action": "shell", "resource": "git push *", "effect": "ask" },
+  { "action": "shell", "resource": "gh repo create *", "effect": "ask" },
+  { "action": "shell", "resource": "gh repo delete *", "effect": "deny" },
+  { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+  { "action": "edit", "resource": "data/raw/*", "effect": "deny" },
+  { "action": "read", "resource": "*.env", "effect": "ask" },
+  { "action": "read", "resource": "*.env.*", "effect": "ask" }
+]</code></pre>
+      <p class="pre-title">.opencode/agents/plan-reviewer.md → frontmatter</p>
+      <pre><code>---
+description: Проверяет PLAN.md до сбора данных. Ничего не правит, кроме PLAN_REVIEW.md.
+mode: subagent
+permissions:
+  - { action: "edit", resource: "*", effect: "deny" }
+  - { action: "edit", resource: "PLAN_REVIEW.md", effect: "allow" }
+  - { action: "shell", resource: "*", effect: "ask" }
+  - { action: "shell", resource: "curl *", effect: "allow" }
+  - { action: "shell", resource: "python3 -c *", effect: "allow" }
+  - { action: "shell", resource: ".venv/bin/python -c *", effect: "allow" }
+---</code></pre>
+      <p class="note">Правила применяются по порядку, побеждает последнее совпадение; поэтому <code>ask</code> на весь shell и последующий <code>allow</code> на конкретные команды работают как задумано.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Конвейер данных (не харнесс, но часть схемы)</h2>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="pipe-table">
+          <thead>
+            <tr><th>Файл</th><th>Что делает</th><th>Что читает / пишет</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>scripts/fetch.py</code></td><td>Запрашивает <code>/recent</code> для <code>pandas</code>, <code>polars</code>, <code>duckdb</code>; проверяет схему ответа; 3 попытки с паузой, таймаут 30 с; сохраняет снимок атомарно</td><td>сеть → <code>data/raw/pypistats_recent_YYYY-MM-DD.json</code></td></tr>
+            <tr><td><code>scripts/analyze.py</code></td><td>Берёт последний снимок из <code>data/raw/</code> и считает по формулам <code>PLAN.md</code> (§5): темпы, доли, импульс, ранги</td><td><code>data/raw/</code> → <code>data/processed/summary.csv</code>, <code>shares.csv</code>, <code>momentum.csv</code></td></tr>
+            <tr><td><code>scripts/build_report.py</code></td><td>Сверяет CSV с сырым снимком, генерирует выводы и ответы из чисел, рендерит Jinja2-шаблон skill <code>html-report</code></td><td><code>data/processed/</code>, <code>data/raw/</code>, шаблон skill → <code>reports/report.html</code></td></tr>
+            <tr><td><code>scripts/build.py</code></td><td>Одна команда сборки без сети: последовательно запускает <code>analyze.py</code> и <code>build_report.py</code></td><td><code>data/processed/</code>, <code>reports/report.html</code></td></tr>
+            <tr><td><code>requirements.txt</code></td><td>Фиксирует зависимости: <code>requests</code>, <code>certifi</code>, <code>pandas 3.x</code>, <code>jinja2</code></td><td>используется при <code>pip install -r requirements.txt</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Что намеренно НЕ подключено</h2>
+    <ul class="no-list">
+      <li>
+        <strong>MCP-серверы в проекте</strong>
+        В <code>opencode.json</code> проекта нет секции <code>mcp</code> и ни одного MCP-сервера. Источник — простой публичный JSON API: его проверяет и забирает субагент и <code>scripts/fetch.py</code> через Python. Глобальные MCP из пользовательского окружения (<code>playwright</code>, <code>basic-memory</code>) в проект не входят и в конвейер не встроены.
+      </li>
+      <li>
+        <strong>context7 и MCP документации</strong>
+        Не подключены: используются стабильные API <code>pandas 3.x</code>, <code>jinja2</code> и <code>requests</code>, версии зафиксированы в <code>requirements.txt</code>. Документация не меняется настолько, чтобы держать лишний сервер.
+      </li>
+      <li>
+        <strong>Плагины, команды, дополнительные субагенты</strong>
+        Не создавались: сборка запускается одной командой из README, ревью плана покрывает субагент <code>plan-reviewer</code>, отдельный ревьюер кода не нужен — код и цифры проверяются вручную по <code>git diff</code> и сверкой с источником.
+      </li>
+      <li>
+        <strong>Внешние CDN, шрифты и JS в отчётах</strong>
+        Нет ни в <code>reports/report.html</code>, ни в этом файле: оба отчёта автономны (инлайн-CSS), открываются локально и на GitHub без сети.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Как проверялся харнесс</h2>
+    <div class="card">
+      <ul class="checklist">
+        <li>Таблица элементов и схема сверены с файлами репозитория: <code>AGENTS.md</code>, <code>opencode.json</code>, <code>.opencode/agents/plan-reviewer.md</code>, <code>.opencode/skills/html-report/SKILL.md</code> и <code>template.html</code>, <code>scripts/*.py</code>, <code>requirements.txt</code>.</li>
+        <li>Субагент <code>plan-reviewer</code> реально запускался через OpenCode CLI дважды: ревью v1 (<code>APPROVED</code> + рекомендации) и ревью v2 после доработки плана (итоговый <code>APPROVED</code>); оба сохранены в <code>PLAN_REVIEW.md</code>.</li>
+        <li>Skill <code>html-report</code> реально загружался агентом при пересборке отчёта: выполнена команда <code>.venv/bin/python scripts/build_report.py</code>, результат — <code>reports/report.html</code> (5 ответов, 3 таблицы с данными, 3 графика).</li>
+        <li>Одна команда сборки из <code>README.md</code> пересобирает CSV и <code>reports/report.html</code> из закоммиченного снимка без сети: <code>.venv/bin/python scripts/build.py</code>.</li>
+        <li>В коммитах нет токенов и ключей; <code>.env</code> и <code>.venv/</code> в <code>.gitignore</code>, чтение <code>.env</code> требует подтверждения по <code>opencode.json</code>.</li>
+        <li>Этот файл (<code>reports/harness.html</code>) — статический отчёт, составленный агентом по файлам репозитория; скриптом он не пересобирается, в отличие от <code>reports/report.html</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Отчёт о харнессе · репозиторий python-analytics-downloads · проверен по файлам 19.12.2026<br>
+    Учебный проект курса «CLI-агенты: проектная работа» · Grade Analytica School
+  </footer>
+
+</main>
+</body>
+</html>
