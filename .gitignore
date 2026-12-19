@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Виртуальные окружения
+.venv/
+venv/
+
+# Секреты и локальные настройки
+.env
+.env.*
+*.key
+*.pem
+
+# ОС и редакторы
+.DS_Store
+.idea/
+.vscode/
+
+# Сырые и обработанные данные и отчёты НЕ игнорируются:
+# data/raw/, data/processed/ и reports/ коммитятся — на них опирается отчёт.
