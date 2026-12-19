@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} — отчёт</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6b82;
+    --line: #e2e8f0;
+    --accent: #1d4ed8;
+    --soft: #eef2ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .page { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
+  code, .pkg { font-family: var(--mono); font-size: 0.92em; }
+  code { background: #f1f5f9; border-radius: 5px; padding: 1px 5px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 36px 40px 32px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  }
+  .eyebrow { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #93c5fd; font-weight: 600; }
+  .hero h1 { margin: 12px 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: #cbd5e1; font-size: 16px; max-width: 760px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 12.5px; color: #e2e8f0;
+  }
+  .chip code { background: rgba(255, 255, 255, 0.14); color: #e0e7ff; }
+
+  /* Sections */
+  section { margin-top: 36px; }
+  h2 { font-size: 22px; margin: 0 0 14px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 4px; height: 22px; border-radius: 2px; background: var(--accent); display: inline-block; }
+  h3 { font-size: 16px; margin: 0 0 12px; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+  .muted { color: var(--muted); font-weight: 400; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    margin-bottom: 16px;
+  }
+
+  /* Takeaways */
+  .takeaways { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .takeaways li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14.5px;
+  }
+
+  /* Q&A */
+  .qa-grid { display: grid; gap: 14px; }
+  .qa {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .qa-num {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent); background: var(--soft);
+    padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .qa h3 { margin: 0 0 10px; font-size: 16.5px; line-height: 1.4; }
+  .qa-lead { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .qa-detail { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { background: #f1f5f9; font-weight: 600; color: #334155; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; flex: 0 0 auto; }
+
+  /* Bar charts */
+  .dchart-group { margin-bottom: 18px; }
+  .dchart-group:last-of-type { margin-bottom: 4px; }
+  .dchart-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .dchart-title span { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 6px; }
+  .hbar-row {
+    display: grid; grid-template-columns: 120px 1fr 140px; gap: 12px;
+    align-items: center; margin: 6px 0; font-size: 13.5px;
+  }
+  .hbar-label { display: flex; align-items: center; font-family: var(--mono); font-size: 12.5px; color: #334155; }
+  .hbar-track { background: #f1f5f9; border-radius: 6px; height: 20px; overflow: hidden; }
+  .hbar { height: 100%; border-radius: 6px; min-width: 2px; }
+  .hbar-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  /* Stacked share chart */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+  .legend-item { display: flex; align-items: center; font-size: 13px; }
+  .stack-group { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; margin: 9px 0; }
+  .stack-label { font-size: 13.5px; color: var(--muted); }
+  .stack { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: #f1f5f9; }
+  .stack-seg {
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden;
+  }
+
+  /* Momentum chart */
+  .mom-group { margin-bottom: 14px; }
+  .mom-package { font-family: var(--mono); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+
+  /* Method & limitations */
+  .method-meta { display: grid; gap: 6px; font-size: 13.5px; margin-bottom: 16px; }
+  .method-meta div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; }
+  .method-meta dt { color: var(--muted); }
+  .method-meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .method-meta code { overflow-wrap: anywhere; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 12.5px; line-height: 1.6; margin: 12px 0 0;
+  }
+  pre code { background: transparent; padding: 0; }
+  .limits { margin: 0; padding-left: 20px; }
+  .limits li { margin-bottom: 7px; font-size: 14px; }
+
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+  @media (max-width: 680px) {
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 26px; }
+    .hbar-row { grid-template-columns: 92px 1fr 112px; gap: 8px; }
+    .method-meta div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .qa, .card { padding: 18px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; }
+    .qa, .card, .takeaways li { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <div class="eyebrow">Grade Analytica School · CLI-агенты: проектная работа</div>
+    <h1>{{ title }}</h1>
+    <p class="subtitle">{{ subtitle }}</p>
+    <div class="chips">
+      <span class="chip">Источник: pypistats.org API <code>/recent</code></span>
+      <span class="chip">Срез: {{ snapshot_date }}, {{ fetched_time }} UTC</span>
+      <span class="chip">Пакеты: {{ packages|join(", ") }}</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Ключевые выводы</h2>
+    <ul class="takeaways">
+      {% for conclusion in conclusions %}
+      <li>{{ conclusion }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ответы на вопросы плана</h2>
+    <div class="qa-grid">
+      {% for answer in answers %}
+      <article class="qa">
+        <div class="qa-num">Вопрос {{ answer.num }}</div>
+        <h3>{{ answer.question }}</h3>
+        <p class="qa-lead">{{ answer.lead }}</p>
+        <p class="qa-detail">{{ answer.detail }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Скачивания по окнам</h2>
+    <div class="card">
+      <h3>Таблица 1. Скачивания и средний дневной темп</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Пакет</th>
+              <th class="num">За день</th>
+              <th class="num">За неделю</th>
+              <th class="num">За месяц</th>
+              <th class="num">Темп: день</th>
+              <th class="num">Темп: неделя</th>
+              <th class="num">Темп: месяц</th>
+              <th class="num">Ранги<br>день / неделя / месяц</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in summary_rows %}
+            <tr>
+              <td><span class="dot" style="background: {{ row.color }}"></span><span class="pkg">{{ row.package }}</span></td>
+              <td class="num">{{ row.last_day }}</td>
+              <td class="num">{{ row.last_week }}</td>
+              <td class="num">{{ row.last_month }}</td>
+              <td class="num">{{ row.pace_day }}</td>
+              <td class="num">{{ row.pace_week }}</td>
+              <td class="num">{{ row.pace_month }}</td>
+              <td class="num">{{ row.ranks }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Средний дневной темп: день = last_day, неделя = last_week / 7, месяц = last_month / 30. Источник: data/processed/summary.csv.</p>
+    </div>
+
+    <div class="card">
+      <h3>График 1. Скачивания за окно</h3>
+      {% for group in chart_downloads %}
+      <div class="dchart-group">
+        <div class="dchart-title">{{ group.label }}<span>всего {{ group.total }}</span></div>
+        {% for bar in group.bars %}
+        <div class="hbar-row">
+          <div class="hbar-label"><span class="dot" style="background: {{ bar.color }}"></span>{{ bar.package }}</div>
+          <div class="hbar-track"><div class="hbar" style="width: {{ bar.width }}%; background: {{ bar.color }}"></div></div>
+          <div class="hbar-value">{{ bar.value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="note">{{ download_scale_note }}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Доли в тройке</h2>
+    <div class="card">
+      <h3>Таблица 2. Доли скачиваний, %</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Пакет</th>
+              <th class="num">Доля: день</th>
+              <th class="num">Доля: неделя</th>
+              <th class="num">Доля: месяц</th>
+              <th class="num">Δ день − месяц</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in shares_rows %}
+            <tr>
+              <td><span class="dot" style="background: {{ row.color }}"></span><span class="pkg">{{ row.package }}</span></td>
+              <td class="num">{{ row.share_day_pct }}</td>
+              <td class="num">{{ row.share_week_pct }}</td>
+              <td class="num">{{ row.share_month_pct }}</td>
+              <td class="num">{{ row.delta }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Доля = скачивания пакета в окне / сумма трёх пакетов в этом окне × 100%. Источник: data/processed/shares.csv.</p>
+    </div>
+
+    <div class="card">
+      <h3>График 2. Доли по окнам (100%)</h3>
+      <div class="legend">
+        {% for bar in chart_shares[0].segments %}
+        <div class="legend-item"><span class="dot" style="background: {{ bar.color }}"></span><span class="pkg">{{ bar.package }}</span></div>
+        {% endfor %}
+      </div>
+      {% for group in chart_shares %}
+      <div class="stack-group">
+        <div class="stack-label">{{ group.label }}</div>
+        <div class="stack">
+          {% for segment in group.segments %}
+          <div class="stack-seg" style="width: {{ segment.width }}%; background: {{ segment.color }}" title="{{ segment.package }} — {{ segment.label }}">{% if segment.pct >= 12 %}{{ segment.label }}{% endif %}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      <p class="note">Подписи внутри сегментов показаны для долей от 12%; точные значения всех долей — в таблице 2 и в ответе на вопрос 2.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Импульс и изменение доли</h2>
+    <div class="card">
+      <h3>Таблица 3. Импульс среднего дневного темпа</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Пакет</th>
+              <th class="num">День / неделя</th>
+              <th class="num">День / месяц</th>
+              <th class="num">Неделя / месяц</th>
+              <th class="num">Ранги импульса<br>д/нед / д/мес / нед/мес</th>
+              <th class="num">Δ доли: день − месяц</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in momentum_rows %}
+            <tr>
+              <td><span class="dot" style="background: {{ row.color }}"></span><span class="pkg">{{ row.package }}</span></td>
+              <td class="num">{{ row.day_week }}</td>
+              <td class="num">{{ row.day_month }}</td>
+              <td class="num">{{ row.week_month }}</td>
+              <td class="num">{{ row.ranks }}</td>
+              <td class="num">{{ row.delta }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Импульс — отношение средних дневных темпов двух окон. Больше 1,000 — более короткое окно идёт быстрее. Δ доли = share_day − share_month, п.п. Источники: data/processed/momentum.csv, shares.csv.</p>
+    </div>
+
+    <div class="card">
+      <h3>График 3. Импульс: превышение над уровнем 1,000</h3>
+      {% for group in chart_momentum %}
+      <div class="mom-group">
+        <div class="mom-package">{{ group.package }}</div>
+        {% for bar in group.bars %}
+        <div class="hbar-row">
+          <div class="hbar-label">{{ bar.label }}</div>
+          <div class="hbar-track"><div class="hbar" style="width: {{ bar.width }}%; background: {{ group.color }}"></div></div>
+          <div class="hbar-value">{{ bar.value }} <span class="muted">({{ bar.excess }})</span></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="note">{{ momentum_scale_note }}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Как считали</h2>
+    <div class="card">
+      <dl class="method-meta">
+        <div><dt>Источник</dt><dd><code>{{ source_url }}</code> (JSON, открытый доступ)</dd></div>
+        <div><dt>Дата и время выгрузки</dt><dd>{{ snapshot_date }}, {{ fetched_time }} UTC ({{ fetched_at_utc }})</dd></div>
+        <div><dt>Сырые данные</dt><dd><code>{{ raw_file }}</code></dd></div>
+        <div><dt>Обработанные данные</dt><dd><code>data/processed/summary.csv</code>, <code>shares.csv</code>, <code>momentum.csv</code></dd></div>
+      </dl>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Метрика</th><th>Формула / правило</th><th>Где лежит</th></tr>
+          </thead>
+          <tbody>
+            {% for name, formula, file in method_rows %}
+            <tr><td>{{ name }}</td><td>{{ formula }}</td><td><code>{{ file }}</code></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <pre><code># обновить сырые данные (нужна сеть)
+.venv/bin/python scripts/fetch.py
+
+# пересобрать CSV и отчёт одной командой (без сети)
+.venv/bin/python scripts/build.py</code></pre>
+      <p class="note">Отчёт собран скриптом scripts/build_report.py по шаблону skill html-report (.opencode/skills/html-report/template.html); числа сверяются с data/raw/ при каждой сборке.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ограничения</h2>
+    <div class="card">
+      <ul class="limits">
+        {% for item in limitations %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Учебный проект курса «CLI-агенты: проектная работа» · Grade Analytica School<br>
+    Отчёт сгенерирован {{ generated_date }} из data/processed/*.csv · HTML руками не правится
+  </footer>
+
+</main>
+</body>
+</html>
