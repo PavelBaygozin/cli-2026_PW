@@ -1,0 +1,53 @@
+{
+  "source": "https://pypistats.org/api/packages/{package}/recent",
+  "description": "Сырые ответы pypistats.org /recent: скачивания пакетов за последний день, неделю и месяц. История по дням (/overall) недоступна.",
+  "fetched_at_utc": "2026-12-19T02:11:26Z",
+  "fetched_date": "2026-12-19",
+  "packages": {
+    "pandas": {
+      "url": "https://pypistats.org/api/packages/pandas/recent",
+      "http_status": 200,
+      "elapsed_sec": 0.78,
+      "fetched_at_utc": "2026-12-19T02:11:26Z",
+      "payload": {
+        "data": {
+          "last_day": 28465746,
+          "last_month": 751033765,
+          "last_week": 180669328
+        },
+        "package": "pandas",
+        "type": "recent_downloads"
+      }
+    },
+    "polars": {
+      "url": "https://pypistats.org/api/packages/polars/recent",
+      "http_status": 200,
+      "elapsed_sec": 0.57,
+      "fetched_at_utc": "2026-12-19T02:11:27Z",
+      "payload": {
+        "data": {
+          "last_day": 2966060,
+          "last_month": 85324390,
+          "last_week": 20683433
+        },
+        "package": "polars",
+        "type": "recent_downloads"
+      }
+    },
+    "duckdb": {
+      "url": "https://pypistats.org/api/packages/duckdb/recent",
+      "http_status": 200,
+      "elapsed_sec": 1.33,
+      "fetched_at_utc": "2026-12-19T02:11:28Z",
+      "payload": {
+        "data": {
+          "last_day": 5393780,
+          "last_month": 125073424,
+          "last_week": 32436381
+        },
+        "package": "duckdb",
+        "type": "recent_downloads"
+      }
+    }
+  }
+}
